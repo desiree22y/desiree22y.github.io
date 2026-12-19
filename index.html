@@ -48,6 +48,7 @@
 .wb9 .foot{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
 .wb9 .foot button{border:1px solid rgba(158,115,115,.45);background:rgba(255,255,255,.55);border-radius:999px;padding:8px 16px;font-size:13px;cursor:pointer;color:#3A2E2C;}
 .wb9 .foot .primary{background:#2D2322;color:#fff;border-color:#2D2322;}
+.wb9 .foot .undo{border-color:#9E7373;background:rgba(255,255,255,.8);}
 .wb9 .mask{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(45,35,34,.18);border-radius:20px;z-index:10;}
 .wb9 .mask.on{display:flex;}
 .wb9 #wb9m2{z-index:20;}
@@ -92,6 +93,7 @@
       <div class="mod addmod"><div class="bigplus">＋</div><div>新增模块</div></div>
     </div>
     <div class="foot">
+      <button class="undo" data-act="undo">↩ 撤回</button>
       <button data-act="openBin">🗑 回收站</button>
       <button class="primary" data-act="archive">归档</button>
     </div>
@@ -129,6 +131,10 @@ function keyOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'
 function initMods(){return DEF.map(function(m,i){return {id:'m'+i,name:m.name,icon:m.icon,color:m.color,dark:m.dark,tasks:(SEED[i]||[]).map(function(t,j){return {id:'t'+i+'_'+j,text:t,done:false,urgent:(i===4)};})};});}
 var state={week:0,sel:5,dataByDate:{},bin:[],confirmCb:null};
 state.dataByDate[TODAY]=initMods();
+var undoStack=[];
+function snapshot(){return JSON.stringify({dataByDate:state.dataByDate,bin:state.bin});}
+function pushHistory(){undoStack.push(snapshot());if(undoStack.length>60)undoStack.shift();}
+function doUndo(){if(!undoStack.length)return;var s=JSON.parse(undoStack.pop());state.dataByDate=s.dataByDate;state.bin=s.bin;renderAll();}
 function weekDates(){var mon=new Date(BASE);mon.setDate(mon.getDate()+state.week*7);var a=[];for(var i=0;i<7;i++){var d=new Date(mon);d.setDate(mon.getDate()+i);a.push(d);}return a;}
 function selKey(){return keyOf(weekDates()[state.sel]);}
 function mods(){var k=selKey();if(!state.dataByDate[k])state.dataByDate[k]=DEF.map(function(m,i){return {id:'m'+Date.now()+'_'+i,name:m.name,icon:m.icon,color:m.color,dark:m.dark,tasks:[]};});return state.dataByDate[k];}
@@ -161,34 +167,35 @@ app.addEventListener('click',function(e){
   if(!el){app.querySelectorAll('.trash').forEach(function(x){x.style.display='none';});return;}
   var a=el.getAttribute('data-act');
   switch(a){
+    case 'undo':doUndo();break;
     case 'close':hideMasks();break;
     case 'prevWeek':state.week--;state.sel=5;renderAll();break;
     case 'nextWeek':state.week++;state.sel=5;renderAll();break;
     case 'today':state.week=0;state.sel=5;renderAll();break;
     case 'pickDay':state.sel=+el.getAttribute('data-i');renderAll();break;
-    case 'toggle':var t1=findT(el.getAttribute('data-m'),el.getAttribute('data-t'));if(t1){t1.done=!t1.done;renderAll();}break;
-    case 'delTask':var m1=findM(el.getAttribute('data-m'));if(m1){m1.tasks=m1.tasks.filter(function(x){return x.id!==el.getAttribute('data-t');});renderAll();}break;
-    case 'addTask':var mid=el.getAttribute('data-m');showPrompt('新任务内容',function(v){var m=findM(mid);if(m){m.tasks.push({id:'t'+Date.now(),text:v,done:false,urgent:false});renderAll();}});break;
-    case 'addModule':showPrompt('新模块名称',function(v){mods().push({id:'m'+Date.now(),name:v,icon:'✿',color:'#EBD5D5',dark:false,tasks:[]});renderAll();});break;
-    case 'delModule':var arr=mods();for(var i=0;i<arr.length;i++){if(arr[i].id===el.getAttribute('data-m')){arr.splice(i,1);break;}}renderAll();break;
+    case 'toggle':var t1=findT(el.getAttribute('data-m'),el.getAttribute('data-t'));if(t1){pushHistory();t1.done=!t1.done;renderAll();}break;
+    case 'delTask':var m1=findM(el.getAttribute('data-m'));if(m1){pushHistory();m1.tasks=m1.tasks.filter(function(x){return x.id!==el.getAttribute('data-t');});renderAll();}break;
+    case 'addTask':var mid=el.getAttribute('data-m');showPrompt('新任务内容',function(v){var m=findM(mid);if(m){pushHistory();m.tasks.push({id:'t'+Date.now(),text:v,done:false,urgent:false});renderAll();}});break;
+    case 'addModule':showPrompt('新模块名称',function(v){pushHistory();mods().push({id:'m'+Date.now(),name:v,icon:'✿',color:'#EBD5D5',dark:false,tasks:[]});renderAll();});break;
+    case 'delModule':var arr=mods();for(var i=0;i<arr.length;i++){if(arr[i].id===el.getAttribute('data-m')){pushHistory();arr.splice(i,1);break;}}renderAll();break;
     case 'pbarOk':submitPrompt();break;
     case 'pbarCancel':closePrompt();break;
-    case 'archive':showConfirm('确定归档？将把本周 7 天看板收进回收站并清空当前看板。',function(){doArchive();});break;
+    case 'archive':showConfirm('确定归档？将把本周 7 天看板收进回收站并清空当前看板。',function(){pushHistory();doArchive();});break;
     case 'openBin':renderBin();showMask('wb9m1');break;
     case 'binWeek':var bl=el.closest('.binItem').querySelector('.daysList');if(bl)bl.style.display=bl.style.display==='flex'?'none':'flex';break;
     case 'binDay':showDetail(state.bin[+el.getAttribute('data-w')].days[+el.getAttribute('data-d')]);break;
-    case 'binDel':var bi=+el.getAttribute('data-i');showConfirm('永久删除这条归档？删除后不可找回。',function(){state.bin.splice(bi,1);renderBin();});break;
-    case 'clearBin':showConfirm('清空回收站？将永久删除所有归档，删除后不可找回。',function(){state.bin=[];renderBin();});break;
+    case 'binDel':var bi=+el.getAttribute('data-i');showConfirm('永久删除这条归档？删除后不可找回。',function(){pushHistory();state.bin.splice(bi,1);renderBin();});break;
+    case 'clearBin':showConfirm('清空回收站？将永久删除所有归档，删除后不可找回。',function(){pushHistory();state.bin=[];renderBin();});break;
     case 'confirmOk':hideMasks();var c=state.confirmCb;state.confirmCb=null;if(c)c();break;
     case 'confirmCancel':hideMasks();state.confirmCb=null;break;
   }
 });
 document.getElementById('wb9pinp').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();submitPrompt();}if(e.key==='Escape')closePrompt();});
-app.addEventListener('dblclick',function(e){var el=e.target.closest('[data-edit]');if(!el)return;var kind=el.getAttribute('data-edit'),mid=el.getAttribute('data-m'),tid=el.getAttribute('data-t');showPrompt(kind==='name'?'修改模块名称':'修改任务内容',function(v){if(kind==='name'){var m=findM(mid);if(m)m.name=v;}else{var t=findT(mid,tid);if(t)t.text=v;}renderAll();});});
+app.addEventListener('dblclick',function(e){var el=e.target.closest('[data-edit]');if(!el)return;var kind=el.getAttribute('data-edit'),mid=el.getAttribute('data-m'),tid=el.getAttribute('data-t');showPrompt(kind==='name'?'修改模块名称':'修改任务内容',function(v){pushHistory();if(kind==='name'){var m=findM(mid);if(m)m.name=v;}else{var t=findT(mid,tid);if(t)t.text=v;}renderAll();});});
 var gripId=null,pTimer=null,dragging=false;
 function onDown(e){var g=e.target.closest&&e.target.closest('[data-grip]');if(!g)return;gripId=g.getAttribute('data-grip');dragging=false;clearTimeout(pTimer);pTimer=setTimeout(function(){if(!gripId)return;dragging=true;state.dragId=gripId;renderMods();},500);}
 function onMove(e){if(!dragging)return;var el=document.elementFromPoint(e.clientX,e.clientY);var m=el&&el.closest?el.closest('.mod'):null;var oid=m?m.getAttribute('data-mid'):null;if(oid&&oid!==state.dragId){if(state.dragOverId!==oid){state.dragOverId=oid;renderMods();}}else if(state.dragOverId){state.dragOverId=null;renderMods();}}
-function onUp(){clearTimeout(pTimer);if(dragging){if(state.dragOverId){var arr=mods(),a=-1,b=-1;for(var i=0;i<arr.length;i++){if(arr[i].id===state.dragId)a=i;if(arr[i].id===state.dragOverId)b=i;}if(a>=0&&b>=0){var t=arr[a];arr[a]=arr[b];arr[b]=t;}}dragging=false;state.dragId=null;state.dragOverId=null;renderAll();}else if(gripId){var mod=app.querySelector('.mod[data-mid="'+gripId+'"]');var tr=mod&&mod.querySelector('.trash');if(tr)tr.style.display='inline-block';}gripId=null;}
+function onUp(){clearTimeout(pTimer);if(dragging){if(state.dragOverId){var arr=mods(),a=-1,b=-1;for(var i=0;i<arr.length;i++){if(arr[i].id===state.dragId)a=i;if(arr[i].id===state.dragOverId)b=i;}if(a>=0&&b>=0){pushHistory();var t=arr[a];arr[a]=arr[b];arr[b]=t;}}dragging=false;state.dragId=null;state.dragOverId=null;renderAll();}else if(gripId){var mod=app.querySelector('.mod[data-mid="'+gripId+'"]');var tr=mod&&mod.querySelector('.trash');if(tr)tr.style.display='inline-block';}gripId=null;}
 app.addEventListener('pointerdown',onDown);
 document.addEventListener('pointermove',onMove);
 document.addEventListener('pointerup',onUp);

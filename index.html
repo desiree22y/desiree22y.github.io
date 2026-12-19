@@ -5,192 +5,195 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>工作台</title>
 <style>
-*{box-sizing:border-box;}
-html,body{margin:0;padding:0;}
-body{background:#EFE3E0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#3A2E2C;padding:12px;}
-#app{position:relative;max-width:900px;margin:0 auto;}
-.hd{display:flex;align-items:center;gap:11px;margin-bottom:14px;}
-.hd .logo{width:42px;height:42px;border-radius:13px;background:#2D2322;display:flex;align-items:center;justify-content:center;font-size:23px;color:#fff;}
-.hd h1{font-size:20px;margin:0;font-weight:700;letter-spacing:1px;}
-.dtw{background:linear-gradient(135deg,#FBF4F2,#F6E7E4 55%,#F2DEDA);border:1px solid rgba(193,149,149,.28);border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(45,35,34,.10);position:relative;overflow:hidden;}
-.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px;}
-.stat{border-radius:14px;padding:12px 14px;min-height:76px;border:1px solid rgba(255,255,255,.65);}
-.stat .num{font-size:26px;font-weight:800;line-height:1;}
-.stat .lab{font-size:12px;opacity:.72;margin-top:7px;}
-.datebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;}
-.nav{border:1px solid rgba(158,115,115,.4);background:rgba(255,255,255,.5);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;color:#3A2E2C;}
-.weekrange{font-weight:700;font-size:14px;margin:0 2px;}
-.days{display:flex;gap:7px;margin-left:auto;flex-wrap:wrap;}
-.day{position:relative;width:48px;height:56px;border-radius:12px;border:1px solid rgba(158,115,115,.35);text-align:center;padding:6px 0;cursor:pointer;user-select:none;background:rgba(255,255,255,.45);}
-.day.on{border:2px solid #9E7373;color:#fff;background:#C29595!important;}
-.day .wd{font-size:11px;opacity:.85;}
-.day .dd{font-size:19px;font-weight:700;line-height:1.2;}
-.day .dot{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);font-size:10px;background:#9E7373;color:#fff;border-radius:8px;padding:0 5px;}
-.day .tdot{position:absolute;top:4px;right:5px;width:5px;height:5px;border-radius:50%;background:#2D2322;}
-.tip{font-size:11px;opacity:.6;margin:2px 0 12px;}
-.mods{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
-.mod{position:relative;border-radius:16px;padding:12px;min-height:150px;border:1px solid rgba(255,255,255,.6);box-shadow:0 4px 12px rgba(45,35,34,.08);user-select:none;touch-action:pan-y;}
-.mod.over{outline:2px dashed #9E7373;outline-offset:2px;}
-.mhd{display:flex;align-items:center;gap:6px;margin-bottom:9px;}
-.grip{cursor:grab;font-size:16px;background:rgba(255,255,255,.35);border-radius:6px;padding:0 5px;line-height:20px;touch-action:none;}
-.grip:active{cursor:grabbing;}
-.trash{border:none;background:rgba(45,35,34,.85);color:#fff;border-radius:8px;padding:2px 6px;font-size:12px;cursor:pointer;}
-.ico{font-size:17px;}
-.mname{font-weight:700;font-size:15px;flex:1;cursor:text;}
-.tasks{display:flex;flex-direction:column;gap:6px;}
-.task{display:flex;align-items:center;gap:6px;font-size:13px;}
-.cb{flex:none;width:17px;height:17px;border-radius:5px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;line-height:1;font-size:12px;padding:0;display:flex;align-items:center;justify-content:center;}
-.cb.done{background:#9E7373;border-color:#9E7373;color:#fff;}
-.tt{flex:1;cursor:text;word-break:break-all;}
-.tt.done{text-decoration:line-through;opacity:.55;}
-.urg{font-size:10px;background:#2D2322;color:#fff;border-radius:6px;padding:1px 5px;}
-.x{border:none;background:transparent;color:inherit;cursor:pointer;font-size:16px;opacity:.55;padding:0 2px;}
-.x:hover{opacity:1;}
-.add{margin-top:9px;border:1px dashed rgba(58,46,44,.35);background:rgba(255,255,255,.25);border-radius:9px;padding:4px 8px;font-size:12px;cursor:pointer;color:inherit;width:100%;}
-.addmod{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed rgba(158,115,115,.5);background:rgba(255,255,255,.2);color:#6b5250;font-size:13px;cursor:pointer;}
-.addmod .bigplus{font-size:30px;font-weight:300;}
-.foot{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
-.foot button{border:1px solid rgba(158,115,115,.45);background:rgba(255,255,255,.55);border-radius:999px;padding:8px 16px;font-size:13px;cursor:pointer;color:#3A2E2C;}
-.foot .primary{background:#2D2322;color:#fff;border-color:#2D2322;}
-.mask{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(45,35,34,.16);border-radius:20px;z-index:100;}
-.mask.on{display:flex;}
-#confirmMask{z-index:200;}
-#detailMask{z-index:300;}
-.panel{width:92%;max-width:560px;max-height:82%;overflow:auto;background:rgba(251,244,242,.96);border:1px solid rgba(255,255,255,.8);border-radius:18px;padding:18px;box-shadow:0 16px 40px rgba(45,35,34,.25);}
-.ptitle{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:16px;margin-bottom:12px;}
-.closex{border:none;background:transparent;font-size:20px;cursor:pointer;color:#6b5250;}
-.confirmBox{width:88%;max-width:380px;background:rgba(251,244,242,.97);border-radius:18px;padding:22px;text-align:center;box-shadow:0 16px 40px rgba(45,35,34,.3);}
-.confirmBox .cmsg{font-size:15px;margin:10px 0 20px;line-height:1.6;}
-.cbtns{display:flex;gap:10px;justify-content:center;}
-.cbtns button{border-radius:999px;padding:8px 20px;font-size:14px;cursor:pointer;border:1px solid #9E7373;background:#fff;color:#3A2E2C;}
-.cbtns .ok{background:#2D2322;color:#fff;border-color:#2D2322;}
-.binbar{display:flex;gap:8px;margin-bottom:12px;}
-.binbar button{border-radius:999px;padding:6px 14px;font-size:12px;cursor:pointer;border:1px solid rgba(158,115,115,.5);background:rgba(255,255,255,.6);color:#3A2E2C;}
-.binbar .danger{color:#8a3b3b;border-color:#c29595;}
-.binItem{border:1px solid rgba(158,115,115,.35);border-radius:12px;padding:10px;margin-bottom:9px;background:rgba(255,255,255,.4);}
-.binHead{display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:600;font-size:14px;}
-.daysList{display:none;margin-top:9px;flex-direction:column;gap:5px;}
-.dayRow{display:flex;justify-content:space-between;background:rgba(255,255,255,.5);border-radius:8px;padding:7px 10px;cursor:pointer;font-size:13px;}
-.empty{opacity:.55;text-align:center;padding:18px;font-size:13px;}
-.editinp{width:100%;font:inherit;font-size:13px;border:1px solid #9E7373;border-radius:6px;padding:2px 4px;}
-#dbg{position:fixed;bottom:10px;right:10px;z-index:9999;font:12px -apple-system,sans-serif;background:#c0392b;color:#fff;padding:6px 10px;border-radius:8px;box-shadow:0 3px 10px rgba(0,0,0,.2);}
-@media(max-width:640px){.mods{grid-template-columns:repeat(2,1fr);}.stats{grid-template-columns:repeat(3,1fr);}.days{margin-left:0;}}
+.wb9{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#3A2E2C;}
+.wb9 *{box-sizing:border-box;}
+.wb9 .card{max-width:900px;margin:0 auto;background:linear-gradient(135deg,rgba(251,244,242,.96),rgba(246,231,228,.92) 55%,rgba(242,222,218,.94));border:1px solid rgba(193,149,149,.32);border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(45,35,34,.12);position:relative;overflow:hidden;backdrop-filter:blur(8px);}
+.wb9 .hd{display:flex;align-items:center;gap:11px;margin-bottom:14px;}
+.wb9 .logo{width:42px;height:42px;border-radius:13px;background:#2D2322;display:flex;align-items:center;justify-content:center;font-size:23px;}
+.wb9 h1{font-size:20px;margin:0;font-weight:700;letter-spacing:1px;}
+.wb9 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px;}
+.wb9 .stat{border-radius:14px;padding:11px 13px;min-height:72px;border:1px solid rgba(255,255,255,.6);backdrop-filter:blur(6px);}
+.wb9 .stat .num{font-size:25px;font-weight:800;line-height:1;}
+.wb9 .stat .lab{font-size:12px;opacity:.72;margin-top:6px;}
+.wb9 .datebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;}
+.wb9 .nav{border:1px solid rgba(158,115,115,.4);background:rgba(255,255,255,.5);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;color:#3A2E2C;}
+.wb9 .weekrange{font-weight:700;font-size:14px;margin:0 2px;}
+.wb9 .days{display:flex;gap:7px;margin-left:auto;flex-wrap:wrap;}
+.wb9 .day{width:48px;height:56px;border-radius:12px;border:1px solid rgba(158,115,115,.35);text-align:center;padding:6px 0;cursor:pointer;user-select:none;background:rgba(255,255,255,.45);position:relative;}
+.wb9 .day.on{border:2px solid #9E7373;color:#fff;background:#C29595;}
+.wb9 .wd{font-size:11px;opacity:.85;}
+.wb9 .dd{font-size:19px;font-weight:700;line-height:1.2;}
+.wb9 .dot{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);font-size:10px;background:#9E7373;color:#fff;border-radius:8px;padding:0 5px;}
+.wb9 .tdot{position:absolute;top:4px;right:5px;width:5px;height:5px;border-radius:50%;background:#2D2322;}
+.wb9 .tip{font-size:11px;opacity:.6;margin:2px 0 12px;}
+.wb9 .mods{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.wb9 .mod{position:relative;border-radius:16px;padding:12px;min-height:150px;border:1px solid rgba(255,255,255,.6);box-shadow:0 4px 12px rgba(45,35,34,.08);user-select:none;backdrop-filter:blur(6px);}
+.wb9 .mod.over{outline:2px dashed #9E7373;outline-offset:2px;}
+.wb9 .mhd{display:flex;align-items:center;gap:6px;margin-bottom:9px;}
+.wb9 .grip{cursor:grab;font-size:16px;background:rgba(255,255,255,.35);border-radius:6px;padding:0 5px;line-height:20px;touch-action:none;}
+.wb9 .trash{border:none;background:rgba(45,35,34,.85);color:#fff;border-radius:8px;padding:2px 6px;font-size:12px;cursor:pointer;display:none;}
+.wb9 .ico{font-size:17px;}
+.wb9 .mname{font-weight:700;font-size:15px;flex:1;cursor:text;}
+.wb9 .tasks{display:flex;flex-direction:column;gap:6px;}
+.wb9 .task{display:flex;align-items:center;gap:6px;font-size:13px;}
+.wb9 .cb{flex:none;width:17px;height:17px;border-radius:5px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;line-height:1;font-size:12px;padding:0;display:flex;align-items:center;justify-content:center;}
+.wb9 .cb.done{background:#9E7373;border-color:#9E7373;color:#fff;}
+.wb9 .tt{flex:1;cursor:text;word-break:break-all;}
+.wb9 .tt.done{text-decoration:line-through;opacity:.55;}
+.wb9 .urg{font-size:10px;background:#2D2322;color:#fff;border-radius:6px;padding:1px 5px;}
+.wb9 .x{border:none;background:transparent;color:inherit;cursor:pointer;font-size:16px;opacity:.55;padding:0 2px;}
+.wb9 .add{margin-top:9px;border:1px dashed rgba(58,46,44,.35);background:rgba(255,255,255,.25);border-radius:9px;padding:4px 8px;font-size:12px;cursor:pointer;color:inherit;width:100%;}
+.wb9 .addmod{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed rgba(158,115,115,.5);background:rgba(255,255,255,.2);color:#6b5250;font-size:13px;cursor:pointer;min-height:150px;}
+.wb9 .bigplus{font-size:30px;font-weight:300;}
+.wb9 .foot{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+.wb9 .foot button{border:1px solid rgba(158,115,115,.45);background:rgba(255,255,255,.55);border-radius:999px;padding:8px 16px;font-size:13px;cursor:pointer;color:#3A2E2C;}
+.wb9 .foot .primary{background:#2D2322;color:#fff;border-color:#2D2322;}
+.wb9 .mask{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(45,35,34,.18);border-radius:20px;z-index:10;}
+.wb9 .mask.on{display:flex;}
+.wb9 #wb9m2{z-index:20;}
+.wb9 #wb9m3{z-index:30;}
+.wb9 .panel{width:92%;max-width:520px;max-height:84%;overflow:auto;background:rgba(251,244,242,.98);border:1px solid rgba(255,255,255,.8);border-radius:18px;padding:18px;box-shadow:0 16px 40px rgba(45,35,34,.25);}
+.wb9 .ptitle{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:16px;margin-bottom:12px;}
+.wb9 .closex{border:none;background:transparent;font-size:20px;cursor:pointer;color:#6b5250;}
+.wb9 .cbox{width:88%;max-width:380px;background:rgba(251,244,242,.98);border-radius:18px;padding:22px;text-align:center;box-shadow:0 16px 40px rgba(45,35,34,.3);}
+.wb9 .cmsg{font-size:15px;margin:10px 0 20px;line-height:1.6;}
+.wb9 .cbtns{display:flex;gap:10px;justify-content:center;}
+.wb9 .cbtns button{border-radius:999px;padding:8px 20px;font-size:14px;cursor:pointer;border:1px solid #9E7373;background:#fff;color:#3A2E2C;}
+.wb9 .cbtns .ok{background:#2D2322;color:#fff;border-color:#2D2322;}
+.wb9 .binbar{display:flex;gap:8px;margin-bottom:12px;}
+.wb9 .binbar button{border-radius:999px;padding:6px 14px;font-size:12px;cursor:pointer;border:1px solid rgba(158,115,115,.5);background:rgba(255,255,255,.6);color:#3A2E2C;}
+.wb9 .binbar .danger{color:#8a3b3b;border-color:#c29595;}
+.wb9 .binItem{border:1px solid rgba(158,115,115,.35);border-radius:12px;padding:10px;margin-bottom:9px;background:rgba(255,255,255,.4);}
+.wb9 .binHead{display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:600;font-size:14px;}
+.wb9 .daysList{display:none;margin-top:9px;flex-direction:column;gap:5px;}
+.wb9 .dayRow{display:flex;justify-content:space-between;background:rgba(255,255,255,.5);border-radius:8px;padding:7px 10px;cursor:pointer;font-size:13px;}
+.wb9 .empty{opacity:.55;text-align:center;padding:18px;font-size:13px;}
+.wb9 .pbar{display:none;gap:8px;align-items:center;margin-bottom:12px;background:rgba(255,255,255,.6);border:1px solid rgba(158,115,115,.4);border-radius:10px;padding:6px 8px;}
+.wb9 .pbar input{flex:1;font:inherit;font-size:13px;border:1px solid rgba(158,115,115,.4);border-radius:7px;padding:5px 8px;background:#fff;color:#3A2E2C;}
+.wb9 .pbar button{border:1px solid #9E7373;background:#fff;border-radius:7px;padding:5px 12px;font-size:12px;cursor:pointer;color:#3A2E2C;}
+.wb9 .pbar .ok{background:#2D2322;color:#fff;border-color:#2D2322;}
+@media(max-width:640px){.wb9 .mods{grid-template-columns:repeat(2,1fr);}.wb9 .stats{grid-template-columns:repeat(3,1fr);}.wb9 .days{margin-left:0;}}
 </style>
 </head>
 <body>
-<div id="dbg">⏳ 交互加载中…</div>
-<div id="app">
-  <div class="dtw">
+<div class="wb9">
+  <div class="card" id="wb9app">
     <div class="hd"><div class="logo">🌸</div><h1>工作台</h1></div>
-    <div class="stats" id="stats"></div>
-    <div class="datebar" id="datebar"></div>
+    <div class="stats" id="wb9stats"></div>
+    <div class="datebar" id="wb9datebar"></div>
+    <div class="pbar" id="wb9pbar"><input id="wb9pinp" placeholder="输入后回车确认"><button data-act="pbarOk" class="ok">确定</button><button data-act="pbarCancel">取消</button></div>
     <div class="tip">※ 双击名称/任务可改 · ⠿ 点一下删模块、长按拖动换位 · 点方框勾选、点 × 删除</div>
-    <div class="mods" id="mods"></div>
-    <div class="foot">
-      <button class="nav" data-act="openBin">🗑 回收站</button>
-      <button data-act="simulate">🧪 模拟下周一归档</button>
-      <button class="primary" data-act="archive">归档</button>
-      <button data-act="export">⬇ 导出 CSV</button>
+    <div class="mods" id="wb9mods">
+      <div class="mod" style="background:#F7EDED"><div class="mhd"><span class="grip">⠿</span><span class="ico">🏃</span><span class="mname">运动健康</span></div><div class="tasks"><div class="task"><span class="cb"></span><span class="tt">跑步30分钟</span></div></div></div>
+      <div class="mod" style="background:#EAD7D7"><div class="mhd"><span class="grip">⠿</span><span class="ico">📚</span><span class="mname">个人成长</span></div><div class="tasks"><div class="task"><span class="cb"></span><span class="tt">背20个单词</span></div></div></div>
+      <div class="mod" style="background:#DCBFBF"><div class="mhd"><span class="grip">⠿</span><span class="ico">🧹</span><span class="mname">家务事</span></div><div class="tasks"><div class="task"><span class="cb"></span><span class="tt">洗碗</span></div></div></div>
+      <div class="mod" style="background:#C29595;color:#fff"><div class="mhd"><span class="grip">⠿</span><span class="ico">🛍️</span><span class="mname">出门安排</span></div><div class="tasks"><div class="task"><span class="cb"></span><span class="tt">取快递</span></div></div></div>
+      <div class="mod" style="background:#2D2322;color:#fff"><div class="mhd"><span class="grip">⠿</span><span class="ico">🚨</span><span class="mname">紧急事项</span></div><div class="tasks"><div class="task"><span class="cb"></span><span class="tt">缴费截止</span></div></div></div>
+      <div class="mod addmod"><div class="bigplus">＋</div><div>新增模块</div></div>
     </div>
-  </div>
-  <div class="mask" id="binMask"><div class="panel">
+    <div class="foot">
+      <button data-act="openBin">🗑 回收站</button>
+      <button class="primary" data-act="archive">归档</button>
+    </div>
+    <div class="mask" id="wb9m1"><div class="panel">
       <div class="ptitle"><span>🗑 回收站</span><button class="closex" data-act="close">×</button></div>
       <div class="binbar"><button data-act="clearBin" class="danger">清空回收站</button></div>
-      <div id="binList"><div class="empty">回收站是空的</div></div>
-  </div></div>
-  <div class="mask" id="confirmMask"><div class="confirmBox">
+      <div id="wb9binList"><div class="empty">回收站是空的</div></div>
+    </div></div>
+    <div class="mask" id="wb9m2"><div class="cbox">
       <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:700;font-size:17px">确认</div><button class="closex" data-act="confirmCancel">×</button></div>
-      <div class="cmsg" id="confirmMsg"></div>
+      <div class="cmsg" id="wb9cmsg"></div>
       <div class="cbtns"><button class="ok" data-act="confirmOk">确定</button><button data-act="confirmCancel">取消</button></div>
-  </div></div>
-  <div class="mask" id="detailMask"><div class="panel">
-      <div class="ptitle"><span id="detailTitle">明细</span><button class="closex" data-act="close">×</button></div>
-      <div id="detailBody"></div>
-  </div></div>
+    </div></div>
+    <div class="mask" id="wb9m3"><div class="panel">
+      <div class="ptitle"><span id="wb9dtitle">明细</span><button class="closex" data-act="close">×</button></div>
+      <div id="wb9dbody"></div>
+    </div></div>
+  </div>
 </div>
 <script>
 (function(){
-var dbg=document.getElementById('dbg');
-function setDbg(t,ok){if(dbg){dbg.textContent=t;dbg.style.background=ok?'#27ae60':'#c0392b';}}
-window.onerror=function(msg,src,line,col){setDbg('❌ 脚本错误 第'+line+'行：'+msg,false);return false;};
-try{
-var app=document.getElementById('app');
+var app=document.getElementById('wb9app');
 var WD=['周一','周二','周三','周四','周五','周六','周日'];
 var BASE=new Date(2026,11,14);
 var TODAY='2026-12-19';
-var KEY='desiree_workbench_v2';
-var DEF=[{name:'运动健康',icon:'🏃',color:'#EBD5D5',dark:false},{name:'个人成长',icon:'📚',color:'#D9B8B8',dark:false},{name:'家务事',icon:'🧹',color:'#C29595',dark:false},{name:'出门安排',icon:'🛍️',color:'#9E7B81',dark:true},{name:'紧急事项',icon:'🚨',color:'#2D2322',dark:true}];
-var SEED=[['跑步30分钟','拉伸10分钟'],['背20个单词','读10页书'],['洗碗','倒垃圾'],['取快递','买菜'],['教费截止']];
+var DEF=[
+ {name:'运动健康',icon:'🏃',color:'#F7EDED',dark:false},
+ {name:'个人成长',icon:'📚',color:'#EAD7D7',dark:false},
+ {name:'家务事',icon:'🧹',color:'#DCBFBF',dark:false},
+ {name:'出门安排',icon:'🛍️',color:'#C29595',dark:false},
+ {name:'紧急事项',icon:'🚨',color:'#2D2322',dark:true}
+];
+var SEED=[['跑步30分钟','拉伸10分钟'],['背20个单词','读10页书'],['洗碗','倒垃圾'],['取快递','买菜'],['缴费截止']];
 function keyOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function cloneMods(seed){return DEF.map(function(m,i){return {id:'m'+i+'_'+Math.random().toString(36).slice(2,7),name:m.name,icon:m.icon,color:m.color,dark:m.dark,tasks:(seed?(SEED[i]||[]).map(function(t,j){return {id:'t'+i+'_'+j,text:t,done:false,urgent:(i===4)};})):[]};});}
-function load(){try{var raw=localStorage.getItem(KEY);if(!raw)return null;var o=JSON.parse(raw);if(!o||!o.dataByDate||typeof o.dataByDate!=='object')return null;for(var k in o.dataByDate){var ms=o.dataByDate[k];if(!Array.isArray(ms))return null;for(var i=0;i<ms.length;i++){if(!ms[i]||!Array.isArray(ms[i].tasks))return null;}}return o;}catch(e){return null;}}
-var saved=load();
-var state;
-if(saved){state={week:saved.week||0,sel:saved.sel||0,dataByDate:saved.dataByDate,bin:saved.bin||[],confirmCb:null,dragId:null,dragOverId:null};}
-else{state={week:0,sel:5,dataByDate:{},bin:[],confirmCb:null,dragId:null,dragOverId:null};state.dataByDate[TODAY]=cloneMods(true);}
-function saveState(){try{localStorage.setItem(KEY,JSON.stringify({week:state.week,sel:state.sel,dataByDate:state.dataByDate,bin:state.bin}));}catch(e){}}
+function initMods(){return DEF.map(function(m,i){return {id:'m'+i,name:m.name,icon:m.icon,color:m.color,dark:m.dark,tasks:(SEED[i]||[]).map(function(t,j){return {id:'t'+i+'_'+j,text:t,done:false,urgent:(i===4)};})};});}
+var state={week:0,sel:5,dataByDate:{},bin:[],confirmCb:null};
+state.dataByDate[TODAY]=initMods();
 function weekDates(){var mon=new Date(BASE);mon.setDate(mon.getDate()+state.week*7);var a=[];for(var i=0;i<7;i++){var d=new Date(mon);d.setDate(mon.getDate()+i);a.push(d);}return a;}
 function selKey(){return keyOf(weekDates()[state.sel]);}
-function mods(){var k=selKey();if(!state.dataByDate[k])state.dataByDate[k]=cloneMods(false);return state.dataByDate[k];}
-function findM(id){return mods().find(function(m){return m.id===id;});}
-function findT(mid,tid){var m=findM(mid);return m?m.tasks.find(function(t){return t.id===tid;}):null;}
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function hideAllMasks(){['binMask','confirmMask','detailMask'].forEach(function(id){var el=document.getElementById(id);if(el)el.classList.remove('on');});}
-function showMask(id){hideAllMasks();document.getElementById(id).classList.add('on');}
-function renderStats(){var ms=mods(),tasks=0,done=0,urg=0;ms.forEach(function(m){m.tasks.forEach(function(t){tasks++;if(t.done)done++;if(t.urgent)urg++;});});var vals=[ms.length,tasks,done,tasks-done,urg],labs=['模块','任务','完成','待办','紧急'],cols=['#F9F0F0','#EBD5D5','#D9B8B8','#C29595','#2D2322'];document.getElementById('stats').innerHTML=vals.map(function(v,i){return '<div class="stat" style="background:'+cols[i]+';'+(i===4?'color:#fff':'')+'"><div class="num">'+v+'</div><div class="lab">'+labs[i]+'</div></div>';}).join('');}
-function renderDates(){var ds=weekDates();var h='<button class="nav" data-act="prevWeek">‹</button><div class="weekrange">'+(ds[0].getMonth()+1)+'/'+ds[0].getDate()+' – '+(ds[6].getMonth()+1)+'/'+ds[6].getDate()+'</div><button class="nav" data-act="nextWeek">›</button><button class="nav" data-act="today">今天</button><div class="days">';h+=ds.map(function(d,i){var k=keyOf(d),cnt=(state.dataByDate[k]||[]).reduce(function(a,m){return a+m.tasks.length;},0),on=i===state.sel,td=k===TODAY;return '<div class="day'+(on?' on':'')+'" data-act="pickDay" data-i="'+i+'" style="background:'+(on?'#C29595':'rgba(255,255,255,.45)')+';'+(on?'color:#fff':'')+'"><div class="wd">'+WD[i]+'</div><div class="dd">'+d.getDate()+'</div>'+(cnt?'<div class="dot">'+cnt+'</div>':'')+(td?'<div class="tdot"></div>':'')+'</div>';}).join('');h+='</div>';document.getElementById('datebar').innerHTML=h;}
-function renderMods(){var h=mods().map(function(m){var ts=m.tasks.map(function(t){return '<div class="task"><button class="cb'+(t.done?' done':'')+'" data-act="toggle" data-m="'+m.id+'" data-t="'+t.id+'">'+(t.done?'✓':'')+'</button><span class="tt'+(t.done?' done':'')+'" data-edit="task" data-m="'+m.id+'" data-t="'+t.id+'">'+esc(t.text)+'</span>'+(t.urgent?'<span class="urg">紧急</span>':'')+'<button class="x" data-act="delTask" data-m="'+m.id+'" data-t="'+t.id+'">×</button></div>';}).join('');var over=state.dragOverId===m.id?' over':'';return '<div class="mod'+over+'" data-mid="'+m.id+'" style="background:'+m.color+';color:'+(m.dark?'#fff':'#3A2E2C')+'"><div class="mhd"><span class="grip" data-grip="'+m.id+'">⠿</span><button class="trash" data-act="delModule" data-m="'+m.id+'" style="display:none">🗑</button><span class="ico">'+m.icon+'</span><span class="mname" data-edit="name" data-m="'+m.id+'">'+esc(m.name)+'</span></div><div class="tasks">'+ts+'</div><button class="add" data-act="addTask" data-m="'+m.id+'">＋ 添加任务</button></div>';}).join('');h+='<div class="mod addmod" data-act="addModule"><div class="bigplus">＋</div><div>新增模块</div></div>';document.getElementById('mods').innerHTML=h;}
-function renderAll(){saveState();renderStats();renderDates();renderMods();}
-function showConfirm(msg,cb){document.getElementById('confirmMsg').textContent=msg;state.confirmCb=cb;showMask('confirmMask');}
-function renderBin(){var box=document.getElementById('binList');if(!state.bin.length){box.innerHTML='<div class="empty">回收站是空的</div>';return;}box.innerHTML=state.bin.map(function(b,i){var days=b.days.map(function(d,j){var cnt=d.mods.reduce(function(a,m){return a+m.tasks.length;},0);return '<div class="dayRow" data-act="binDay" data-w="'+i+'" data-d="'+j+'"><span>'+d.label+'</span><span>'+cnt+' 条 ›</span></div>';}).join('');return '<div class="binItem"><div class="binHead"><span data-act="binWeek" data-i="'+i+'">'+b.label+' · '+b.days.length+' 天</span><button class="closex" data-act="binDel" data-i="'+i+'">🗑</button></div><div class="daysList">'+days+'</div></div>';}).join('');}
-function showDetail(d){document.getElementById('detailTitle').textContent=d.label+' · 明细';document.getElementById('detailBody').innerHTML=d.mods.map(function(m){var ts=m.tasks.map(function(t){return '<div class="task"><span class="cb'+(t.done?' done':'')+'">'+(t.done?'✓':'')+'</span><span class="tt'+(t.done?' done':'')+'">'+esc(t.text)+'</span>'+(t.urgent?'<span class="urg">紧急</span>':'')+'</div>';}).join('');return '<div style="margin-bottom:10px;font-weight:700">'+m.icon+' '+esc(m.name)+'</div><div class="tasks">'+(ts||'<div class="empty">无任务</div>')+'</div>';}).join('');showMask('detailMask');}
-function doArchive(){var ds=weekDates();var days=ds.map(function(d){var k=keyOf(d);return {label:(d.getMonth()+1)+'/'+d.getDate()+' '+WD[(d.getDay()+6)%7],key:k,mods:JSON.parse(JSON.stringify(state.dataByDate[k]||[]))};});state.bin.unshift({label:(ds[0].getMonth()+1)+'/'+ds[0].getDate()+' – '+(ds[6].getMonth()+1)+'/'+ds[6].getDate(),days:days});ds.forEach(function(d){delete state.dataByDate[keyOf(d)];});renderAll();}
-function exportCSV(){var rows=[['模块','任务','状态','优先级']];mods().forEach(function(m){m.tasks.forEach(function(t){rows.push([m.name,t.text,t.done?'完成':'待办',t.urgent?'紧急':'']);});});var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\n');try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='工作台.csv';a.click();}catch(e){alert('导出内容：\n'+csv);}}
-
-app.addEventListener('click',function(e){var el=e.target.closest('[data-act]');if(!el){document.querySelectorAll('.trash').forEach(function(x){x.style.display='none';});return;}var a=el.getAttribute('data-act');
-if(a==='close'){hideAllMasks();return;}
-try{
-switch(a){
-case 'prevWeek':state.week--;state.sel=5;renderAll();break;
-case 'nextWeek':state.week++;state.sel=5;renderAll();break;
-case 'today':state.week=0;state.sel=5;renderAll();break;
-case 'pickDay':state.sel=+el.getAttribute('data-i');renderAll();break;
-case 'toggle':var t1=findT(el.dataset.m,el.dataset.t);if(t1){t1.done=!t1.done;renderAll();}break;
-case 'delTask':var m1=findM(el.dataset.m);if(m1){m1.tasks=m1.tasks.filter(function(x){return x.id!==el.dataset.t;});renderAll();}break;
-case 'addTask':var m2=findM(el.dataset.m);if(m2){var v=prompt('新任务内容');if(v&&v.trim()){m2.tasks.push({id:'t'+Date.now(),text:v.trim(),done:false,urgent:false});renderAll();}}break;
-case 'addModule':var n=prompt('新模块名称');if(n&&n.trim()){mods().push({id:'m'+Date.now(),name:n.trim(),icon:'✿',color:'#EBD5D5',dark:false,tasks:[]});renderAll();}break;
-case 'delModule':var arr=mods(),idx=arr.findIndex(function(x){return x.id===el.dataset.m;});if(idx>=0){arr.splice(idx,1);renderAll();}break;
-case 'simulate':doArchive();break;
-case 'archive':showConfirm('确定归档？将把本周 7 天看板收进回收站并清空当前看板。',function(){doArchive();});break;
-case 'export':exportCSV();break;
-case 'openBin':renderBin();showMask('binMask');break;
-case 'binWeek':var bl=el.closest('.binItem').querySelector('.daysList');if(bl)bl.style.display=bl.style.display==='flex'?'none':'flex';break;
-case 'binDay':showDetail(state.bin[+el.dataset.w].days[+el.dataset.d]);break;
-case 'binDel':var bi=+el.dataset.i;showConfirm('永久删除这条归档？删除后不可找回。',function(){state.bin.splice(bi,1);renderBin();});break;
-case 'clearBin':showConfirm('清空回收站？将永久删除所有归档，删除后不可找回。',function(){state.bin=[];renderBin();});break;
-case 'confirmOk':var cb=state.confirmCb;hideAllMasks();state.confirmCb=null;if(cb)cb();break;
-case 'confirmCancel':hideAllMasks();state.confirmCb=null;break;
+function mods(){var k=selKey();if(!state.dataByDate[k])state.dataByDate[k]=DEF.map(function(m,i){return {id:'m'+Date.now()+'_'+i,name:m.name,icon:m.icon,color:m.color,dark:m.dark,tasks:[]};});return state.dataByDate[k];}
+function findM(id){var a=mods();for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
+function findT(mid,tid){var m=findM(mid);if(!m)return null;for(var i=0;i<m.tasks.length;i++)if(m.tasks[i].id===tid)return m.tasks[i];return null;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function renderStats(){var ms=mods(),tasks=0,done=0,urg=0;ms.forEach(function(m){m.tasks.forEach(function(t){tasks++;if(t.done)done++;if(t.urgent)urg++;});});var vals=[ms.length,tasks,done,tasks-done,urg],labs=['模块','任务','完成','待办','紧急'],cols=['#F9F0F0','#EBD5D5','#D9B8B8','#C29595','#2D2322'];document.getElementById('wb9stats').innerHTML=vals.map(function(v,i){return '<div class="stat" style="background:'+cols[i]+';'+(i===4?'color:#fff':'')+'"><div class="num">'+v+'</div><div class="lab">'+labs[i]+'</div></div>';}).join('');}
+function renderDates(){var ds=weekDates(),h='<button class="nav" data-act="prevWeek">‹</button><div class="weekrange">'+(ds[0].getMonth()+1)+'/'+ds[0].getDate()+' – '+(ds[6].getMonth()+1)+'/'+ds[6].getDate()+'</div><button class="nav" data-act="nextWeek">›</button><button class="nav" data-act="today">今天</button><div class="days">';h+=ds.map(function(d,i){var k=keyOf(d),cnt=(state.dataByDate[k]||[]).reduce(function(a,m){return a+m.tasks.length;},0),on=i===state.sel,td=k===TODAY;return '<div class="day'+(on?' on':'')+'" data-act="pickDay" data-i="'+i+'"><div class="wd">'+WD[i]+'</div><div class="dd">'+d.getDate()+'</div>'+(cnt?'<div class="dot">'+cnt+'</div>':'')+(td?'<div class="tdot"></div>':'')+'</div>';}).join('');document.getElementById('wb9datebar').innerHTML=h+'</div>';}
+function renderMods(){
+  var h=mods().map(function(m){
+    var ts=m.tasks.map(function(t){return '<div class="task"><button class="cb'+(t.done?' done':'')+'" data-act="toggle" data-m="'+m.id+'" data-t="'+t.id+'">'+(t.done?'✓':'')+'</button><span class="tt'+(t.done?' done':'')+'" data-edit="task" data-m="'+m.id+'" data-t="'+t.id+'">'+esc(t.text)+'</span>'+(t.urgent?'<span class="urg">紧急</span>':'')+'<button class="x" data-act="delTask" data-m="'+m.id+'" data-t="'+t.id+'">×</button></div>';}).join('');
+    return '<div class="mod'+(state.dragOverId===m.id?' over':'')+'" data-mid="'+m.id+'" style="background:'+m.color+';color:'+(m.dark?'#fff':'#3A2E2C')+'"><div class="mhd"><span class="grip" data-grip="'+m.id+'">⠿</span><button class="trash" data-act="delModule" data-m="'+m.id+'">🗑</button><span class="ico">'+m.icon+'</span><span class="mname" data-edit="name" data-m="'+m.id+'">'+esc(m.name)+'</span></div><div class="tasks">'+ts+'</div><button class="add" data-act="addTask" data-m="'+m.id+'">＋ 添加任务</button></div>';
+  }).join('');
+  h+='<div class="mod addmod" data-act="addModule"><div class="bigplus">＋</div><div>新增模块</div></div>';
+  document.getElementById('wb9mods').innerHTML=h;
 }
-}catch(err){setDbg('❌ 点击出错：'+err.message,false);}
+function renderAll(){renderStats();renderDates();renderMods();}
+function showMask(id){['wb9m1','wb9m2','wb9m3'].forEach(function(x){document.getElementById(x).classList.remove('on');});document.getElementById(id).classList.add('on');}
+function hideMasks(){['wb9m1','wb9m2','wb9m3'].forEach(function(x){document.getElementById(x).classList.remove('on');});}
+var pbarCb=null;
+function showPrompt(ph,cb){var b=document.getElementById('wb9pbar'),inp=document.getElementById('wb9pinp');inp.placeholder=ph;inp.value='';b.style.display='flex';pbarCb=cb;inp.focus();}
+function closePrompt(){document.getElementById('wb9pbar').style.display='none';pbarCb=null;}
+function submitPrompt(){var v=document.getElementById('wb9pinp').value.trim(),cb=pbarCb;closePrompt();if(v&&cb)cb(v);}
+function showConfirm(msg,cb){document.getElementById('wb9cmsg').textContent=msg;state.confirmCb=cb;showMask('wb9m2');}
+function renderBin(){var box=document.getElementById('wb9binList');if(!state.bin.length){box.innerHTML='<div class="empty">回收站是空的</div>';return;}box.innerHTML=state.bin.map(function(b,i){var days=b.days.map(function(d,j){var cnt=d.mods.reduce(function(a,m){return a+m.tasks.length;},0);return '<div class="dayRow" data-act="binDay" data-w="'+i+'" data-d="'+j+'"><span>'+d.label+'</span><span>'+cnt+' 条 ›</span></div>';}).join('');return '<div class="binItem"><div class="binHead"><span data-act="binWeek" data-i="'+i+'">'+b.label+' · '+b.days.length+' 天</span><button class="closex" data-act="binDel" data-i="'+i+'">🗑</button></div><div class="daysList">'+days+'</div></div>';}).join('');}
+function showDetail(d){document.getElementById('wb9dtitle').textContent=d.label+' · 明细';document.getElementById('wb9dbody').innerHTML=d.mods.map(function(m){var ts=m.tasks.map(function(t){return '<div class="task"><span class="cb'+(t.done?' done':'')+'">'+(t.done?'✓':'')+'</span><span class="tt'+(t.done?' done':'')+'">'+esc(t.text)+'</span>'+(t.urgent?'<span class="urg">紧急</span>':'')+'</div>';}).join('');return '<div style="margin-bottom:10px;font-weight:700">'+m.icon+' '+esc(m.name)+'</div><div class="tasks">'+(ts||'<div class="empty">无任务</div>')+'</div>';}).join('');showMask('wb9m3');}
+function doArchive(){var ds=weekDates();var days=ds.map(function(d){var k=keyOf(d);return {label:(d.getMonth()+1)+'/'+d.getDate()+' '+WD[(d.getDay()+6)%7],mods:JSON.parse(JSON.stringify(state.dataByDate[k]||[]))};});state.bin.unshift({label:(ds[0].getMonth()+1)+'/'+ds[0].getDate()+' – '+(ds[6].getMonth()+1)+'/'+ds[6].getDate(),days:days});ds.forEach(function(d){delete state.dataByDate[keyOf(d)];});renderAll();}
+app.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');
+  if(!el){app.querySelectorAll('.trash').forEach(function(x){x.style.display='none';});return;}
+  var a=el.getAttribute('data-act');
+  switch(a){
+    case 'close':hideMasks();break;
+    case 'prevWeek':state.week--;state.sel=5;renderAll();break;
+    case 'nextWeek':state.week++;state.sel=5;renderAll();break;
+    case 'today':state.week=0;state.sel=5;renderAll();break;
+    case 'pickDay':state.sel=+el.getAttribute('data-i');renderAll();break;
+    case 'toggle':var t1=findT(el.getAttribute('data-m'),el.getAttribute('data-t'));if(t1){t1.done=!t1.done;renderAll();}break;
+    case 'delTask':var m1=findM(el.getAttribute('data-m'));if(m1){m1.tasks=m1.tasks.filter(function(x){return x.id!==el.getAttribute('data-t');});renderAll();}break;
+    case 'addTask':var mid=el.getAttribute('data-m');showPrompt('新任务内容',function(v){var m=findM(mid);if(m){m.tasks.push({id:'t'+Date.now(),text:v,done:false,urgent:false});renderAll();}});break;
+    case 'addModule':showPrompt('新模块名称',function(v){mods().push({id:'m'+Date.now(),name:v,icon:'✿',color:'#EBD5D5',dark:false,tasks:[]});renderAll();});break;
+    case 'delModule':var arr=mods();for(var i=0;i<arr.length;i++){if(arr[i].id===el.getAttribute('data-m')){arr.splice(i,1);break;}}renderAll();break;
+    case 'pbarOk':submitPrompt();break;
+    case 'pbarCancel':closePrompt();break;
+    case 'archive':showConfirm('确定归档？将把本周 7 天看板收进回收站并清空当前看板。',function(){doArchive();});break;
+    case 'openBin':renderBin();showMask('wb9m1');break;
+    case 'binWeek':var bl=el.closest('.binItem').querySelector('.daysList');if(bl)bl.style.display=bl.style.display==='flex'?'none':'flex';break;
+    case 'binDay':showDetail(state.bin[+el.getAttribute('data-w')].days[+el.getAttribute('data-d')]);break;
+    case 'binDel':var bi=+el.getAttribute('data-i');showConfirm('永久删除这条归档？删除后不可找回。',function(){state.bin.splice(bi,1);renderBin();});break;
+    case 'clearBin':showConfirm('清空回收站？将永久删除所有归档，删除后不可找回。',function(){state.bin=[];renderBin();});break;
+    case 'confirmOk':hideMasks();var c=state.confirmCb;state.confirmCb=null;if(c)c();break;
+    case 'confirmCancel':hideMasks();state.confirmCb=null;break;
+  }
 });
-
-app.addEventListener('dblclick',function(e){var el=e.target.closest('[data-edit]');if(!el)return;var kind=el.getAttribute('data-edit'),mid=el.getAttribute('data-m'),tid=el.getAttribute('data-t');var inp=document.createElement('input');inp.className='editinp';inp.value=el.textContent;el.textContent='';el.appendChild(inp);inp.focus();inp.select();var done=false;function save(){if(done)return;done=true;var v=inp.value.trim();if(kind==='name'){var m=findM(mid);if(m&&v)m.name=v;}else{var t=findT(mid,tid);if(t&&v)t.text=v;}renderAll();}inp.addEventListener('blur',save);inp.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();save();}if(ev.key==='Escape'){done=true;renderAll();}});});
-
-var gripId=null,longTimer=null,dragging=false;
-function startDrag(e){var g=e.target.closest&&e.target.closest('[data-grip]');if(!g)return;gripId=g.getAttribute('data-grip');dragging=false;clearTimeout(longTimer);longTimer=setTimeout(function(){if(!gripId)return;dragging=true;state.dragId=gripId;renderMods();},500);}
-function moveDrag(e){if(!dragging)return;var pt=e.touches?e.touches[0]:e;var el=document.elementFromPoint(pt.clientX,pt.clientY);var m=el&&el.closest&&el.closest('.mod');var oid=m?m.getAttribute('data-mid'):null;if(oid&&oid!==state.dragId){if(state.dragOverId!==oid){state.dragOverId=oid;renderMods();}}else if(state.dragOverId){state.dragOverId=null;renderMods();}}
-function endDrag(){clearTimeout(longTimer);if(dragging){if(state.dragOverId){var arr=mods(),a=arr.findIndex(function(x){return x.id===state.dragId;}),b=arr.findIndex(function(x){return x.id===state.dragOverId;});if(a>=0&&b>=0){var tmp=arr[a];arr[a]=arr[b];arr[b]=tmp;}}dragging=false;state.dragId=null;state.dragOverId=null;renderAll();}else if(gripId){var mod=app.querySelector('.mod[data-mid="'+gripId+'"]');var trash=mod&&mod.querySelector('.trash');if(trash)trash.style.display='inline-block';}gripId=null;}
-app.addEventListener('mousedown',startDrag);
-document.addEventListener('mousemove',moveDrag);
-document.addEventListener('mouseup',endDrag);
-app.addEventListener('touchstart',startDrag,{passive:true});
-document.addEventListener('touchmove',moveDrag,{passive:true});
-document.addEventListener('touchend',endDrag);
-
-hideAllMasks();
+document.getElementById('wb9pinp').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();submitPrompt();}if(e.key==='Escape')closePrompt();});
+app.addEventListener('dblclick',function(e){var el=e.target.closest('[data-edit]');if(!el)return;var kind=el.getAttribute('data-edit'),mid=el.getAttribute('data-m'),tid=el.getAttribute('data-t');showPrompt(kind==='name'?'修改模块名称':'修改任务内容',function(v){if(kind==='name'){var m=findM(mid);if(m)m.name=v;}else{var t=findT(mid,tid);if(t)t.text=v;}renderAll();});});
+var gripId=null,pTimer=null,dragging=false;
+function onDown(e){var g=e.target.closest&&e.target.closest('[data-grip]');if(!g)return;gripId=g.getAttribute('data-grip');dragging=false;clearTimeout(pTimer);pTimer=setTimeout(function(){if(!gripId)return;dragging=true;state.dragId=gripId;renderMods();},500);}
+function onMove(e){if(!dragging)return;var el=document.elementFromPoint(e.clientX,e.clientY);var m=el&&el.closest?el.closest('.mod'):null;var oid=m?m.getAttribute('data-mid'):null;if(oid&&oid!==state.dragId){if(state.dragOverId!==oid){state.dragOverId=oid;renderMods();}}else if(state.dragOverId){state.dragOverId=null;renderMods();}}
+function onUp(){clearTimeout(pTimer);if(dragging){if(state.dragOverId){var arr=mods(),a=-1,b=-1;for(var i=0;i<arr.length;i++){if(arr[i].id===state.dragId)a=i;if(arr[i].id===state.dragOverId)b=i;}if(a>=0&&b>=0){var t=arr[a];arr[a]=arr[b];arr[b]=t;}}dragging=false;state.dragId=null;state.dragOverId=null;renderAll();}else if(gripId){var mod=app.querySelector('.mod[data-mid="'+gripId+'"]');var tr=mod&&mod.querySelector('.trash');if(tr)tr.style.display='inline-block';}gripId=null;}
+app.addEventListener('pointerdown',onDown);
+document.addEventListener('pointermove',onMove);
+document.addEventListener('pointerup',onUp);
+document.addEventListener('pointercancel',onUp);
 renderAll();
-setDbg('✅ 交互就绪 v4 · 勾选/点叉/切日期/拖动可用',true);
-}catch(e){setDbg('❌ 初始化失败：'+e.message,false);}
 })();
 </script>
 </body>

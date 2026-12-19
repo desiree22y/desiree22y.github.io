@@ -49,6 +49,7 @@
 .wb9 .foot button{border:1px solid rgba(158,115,115,.45);background:rgba(255,255,255,.55);border-radius:999px;padding:8px 16px;font-size:13px;cursor:pointer;color:#3A2E2C;}
 .wb9 .foot .primary{background:#2D2322;color:#fff;border-color:#2D2322;}
 .wb9 .foot .undo{border-color:#9E7373;background:rgba(255,255,255,.8);}
+.wb9 .foot .save{border-color:#9E7373;background:rgba(255,255,255,.9);}
 .wb9 .mask{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(45,35,34,.18);border-radius:20px;z-index:10;}
 .wb9 .mask.on{display:flex;}
 .wb9 #wb9m2{z-index:20;}
@@ -73,6 +74,8 @@
 .wb9 .pbar input{flex:1;font:inherit;font-size:13px;border:1px solid rgba(158,115,115,.4);border-radius:7px;padding:5px 8px;background:#fff;color:#3A2E2C;}
 .wb9 .pbar button{border:1px solid #9E7373;background:#fff;border-radius:7px;padding:5px 12px;font-size:12px;cursor:pointer;color:#3A2E2C;}
 .wb9 .pbar .ok{background:#2D2322;color:#fff;border-color:#2D2322;}
+.wb9 .toast{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(45,35,34,.92);color:#fff;padding:9px 20px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:200;white-space:nowrap;}
+.wb9 .toast.on{opacity:1;}
 @media(max-width:640px){.wb9 .mods{grid-template-columns:repeat(2,1fr);}.wb9 .stats{grid-template-columns:repeat(3,1fr);}.wb9 .days{margin-left:0;}}
 </style>
 </head>
@@ -94,6 +97,7 @@
     </div>
     <div class="foot">
       <button class="undo" data-act="undo">↩ 撤回</button>
+      <button class="save" data-act="save">💾 保存</button>
       <button data-act="openBin">🗑 回收站</button>
       <button class="primary" data-act="archive">归档</button>
     </div>
@@ -111,6 +115,7 @@
       <div class="ptitle"><span id="wb9dtitle">明细</span><button class="closex" data-act="close">×</button></div>
       <div id="wb9dbody"></div>
     </div></div>
+    <div class="toast" id="wb9toast">✅ 已保存到本机</div>
   </div>
 </div>
 <script>
@@ -129,9 +134,14 @@ var DEF=[
 var SEED=[['跑步30分钟','拉伸10分钟'],['背20个单词','读10页书'],['洗碗','倒垃圾'],['取快递','买菜'],['缴费截止']];
 function keyOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function initMods(){return DEF.map(function(m,i){return {id:'m'+i,name:m.name,icon:m.icon,color:m.color,dark:m.dark,tasks:(SEED[i]||[]).map(function(t,j){return {id:'t'+i+'_'+j,text:t,done:false,urgent:(i===4)};})};});}
+var memStore={};
+function lsGet(k){try{var v=localStorage.getItem(k);return v===null?(memStore[k]||null):v;}catch(e){return memStore[k]||null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){memStore[k]=v;}}
 var SAVE_KEY='desiree_wb_save_v1';
-function loadState(){try{var raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;var o=JSON.parse(raw);if(!o||!o.dataByDate||typeof o.dataByDate!=='object')return null;for(var k in o.dataByDate){var arr=o.dataByDate[k];if(!Array.isArray(arr))return null;for(var i=0;i<arr.length;i++){if(!arr[i]||!Array.isArray(arr[i].tasks))return null;}}if(!Array.isArray(o.bin))o.bin=[];return o;}catch(e){return null;}}
-function saveState(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({week:state.week,sel:state.sel,dataByDate:state.dataByDate,bin:state.bin}));}catch(e){}}
+function loadState(){try{var raw=lsGet(SAVE_KEY);if(!raw)return null;var o=JSON.parse(raw);if(!o||!o.dataByDate||typeof o.dataByDate!=='object')return null;for(var k in o.dataByDate){var arr=o.dataByDate[k];if(!Array.isArray(arr))return null;for(var i=0;i<arr.length;i++){if(!arr[i]||!Array.isArray(arr[i].tasks))return null;}}if(!Array.isArray(o.bin))o.bin=[];return o;}catch(e){return null;}}
+function saveState(){try{lsSet(SAVE_KEY,JSON.stringify({week:state.week,sel:state.sel,dataByDate:state.dataByDate,bin:state.bin}));}catch(e){}}
+var toastTimer=null;
+function showToast(msg){var t=document.getElementById('wb9toast');if(!t)return;t.textContent=msg;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('on');},1500);}
 var loaded=loadState();
 var state;
 if(loaded){state={week:loaded.week||0,sel:(typeof loaded.sel==='number'?loaded.sel:5),dataByDate:loaded.dataByDate,bin:loaded.bin,confirmCb:null};}
@@ -173,6 +183,7 @@ app.addEventListener('click',function(e){
   var a=el.getAttribute('data-act');
   switch(a){
     case 'undo':doUndo();break;
+    case 'save':saveState();showToast('✅ 已保存到本机');break;
     case 'close':hideMasks();break;
     case 'prevWeek':state.week--;state.sel=5;renderAll();break;
     case 'nextWeek':state.week++;state.sel=5;renderAll();break;
@@ -209,4 +220,4 @@ renderAll();
 })();
 </script>
 </body>
-</html>
+</html>","title":"工作台-带保存按钮-完整源码.html"

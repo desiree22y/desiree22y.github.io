@@ -129,8 +129,13 @@ var DEF=[
 var SEED=[['跑步30分钟','拉伸10分钟'],['背20个单词','读10页书'],['洗碗','倒垃圾'],['取快递','买菜'],['缴费截止']];
 function keyOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function initMods(){return DEF.map(function(m,i){return {id:'m'+i,name:m.name,icon:m.icon,color:m.color,dark:m.dark,tasks:(SEED[i]||[]).map(function(t,j){return {id:'t'+i+'_'+j,text:t,done:false,urgent:(i===4)};})};});}
-var state={week:0,sel:5,dataByDate:{},bin:[],confirmCb:null};
-state.dataByDate[TODAY]=initMods();
+var SAVE_KEY='desiree_wb_save_v1';
+function loadState(){try{var raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;var o=JSON.parse(raw);if(!o||!o.dataByDate||typeof o.dataByDate!=='object')return null;for(var k in o.dataByDate){var arr=o.dataByDate[k];if(!Array.isArray(arr))return null;for(var i=0;i<arr.length;i++){if(!arr[i]||!Array.isArray(arr[i].tasks))return null;}}if(!Array.isArray(o.bin))o.bin=[];return o;}catch(e){return null;}}
+function saveState(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({week:state.week,sel:state.sel,dataByDate:state.dataByDate,bin:state.bin}));}catch(e){}}
+var loaded=loadState();
+var state;
+if(loaded){state={week:loaded.week||0,sel:(typeof loaded.sel==='number'?loaded.sel:5),dataByDate:loaded.dataByDate,bin:loaded.bin,confirmCb:null};}
+else{state={week:0,sel:5,dataByDate:{},bin:[],confirmCb:null};state.dataByDate[TODAY]=initMods();}
 var undoStack=[];
 function snapshot(){return JSON.stringify({dataByDate:state.dataByDate,bin:state.bin});}
 function pushHistory(){undoStack.push(snapshot());if(undoStack.length>60)undoStack.shift();}
@@ -151,7 +156,7 @@ function renderMods(){
   h+='<div class="mod addmod" data-act="addModule"><div class="bigplus">＋</div><div>新增模块</div></div>';
   document.getElementById('wb9mods').innerHTML=h;
 }
-function renderAll(){renderStats();renderDates();renderMods();}
+function renderAll(){saveState();renderStats();renderDates();renderMods();}
 function showMask(id){['wb9m1','wb9m2','wb9m3'].forEach(function(x){document.getElementById(x).classList.remove('on');});document.getElementById(id).classList.add('on');}
 function hideMasks(){['wb9m1','wb9m2','wb9m3'].forEach(function(x){document.getElementById(x).classList.remove('on');});}
 var pbarCb=null;
